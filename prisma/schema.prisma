@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  STAFF
+  ADMIN
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  SNACKS
+  DINNER
+}
+
+enum DietaryPref {
+  VEG
+  NON_VEG
+  JAIN
+}
+
+enum ParticipationStatus {
+  OPTED_IN
+  SKIPPED
+  SERVED
+}
+
+enum LedgerType {
+  MONTHLY_FEE
+  REBATE_CREDIT
+  EXTRA_ITEM
+  ADJUSTMENT
+}
+
+enum WastageLevel {
+  LOW
+  MODERATE
+  HIGH
+}
+
+model User {
+  id             String      @id @default(cuid())
+  email          String      @unique
+  passwordHash   String
+  name           String
+  role           Role        @default(STUDENT)
+  rollNumber     String?     @unique
+  hostelBlock    String?
+  roomNumber     String?
+  dietaryPref    DietaryPref @default(VEG)
+  monthlyBaseFee Int         @default(3600)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  participations   MealParticipation[] @relation("StudentParticipations")
+  verifiedMeals    MealParticipation[] @relation("StaffVerifications")
+  ledgerEntries    LedgerEntry[]
+  feedbacks        FeedbackEntry[]
+  prepLogs         KitchenPrepLog[]
+  approvedStudents ApprovedStudent[]   @relation("ApprovedByAdmin")
+}
+
+model ApprovedStudent {
+  id          String      @id @default(cuid())
+  rollNumber  String      @unique
+  email       String      @unique
+  fullName    String?
+  hostelBlock String?
+  roomNumber  String?
+  dietaryPref DietaryPref @default(VEG)
+  addedById   String?
+  createdAt   DateTime    @default(now())
+
+  addedBy User? @relation("ApprovedByAdmin", fields: [addedById], references: [id])
+}
+
+model MenuSlot {
+  id            String   @id @default(cuid())
+  serviceDate   String // YYYY-MM-DD
+  mealType      MealType
+  title         String
+  items         String[]
+  servingWindow String
+  rebateValue   Int      @default(45)
+  calories      Int      @default(650)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  participations MealParticipation[]
+  feedbacks      FeedbackEntry[]
+  prepLog        KitchenPrepLog?
+
+  @@unique([serviceDate, mealType])
+  @@index([serviceDate])
+}
+
+model MealParticipation {
+  id           String              @id @default(cuid())
+  studentId    String
+  menuSlotId   String
+  status       ParticipationStatus @default(OPTED_IN)
+  passCode     String              @unique
+  optedOutAt   DateTime?
+  servedAt     DateTime?
+  verifiedById String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  student    User     @relation("StudentParticipations", fields: [studentId], references: [id], onDelete: Cascade)
+  menuSlot   MenuSlot @relation(fields: [menuSlotId], references: [id], onDelete: Cascade)
+  verifiedBy User?    @relation("StaffVerifications", fields: [verifiedById], references: [id])
+
+  @@unique([studentId, menuSlotId])
+  @@index([menuSlotId, status])
+}
+
+model LedgerEntry {
+  id          String     @id @default(cuid())
+  studentId   String
+  month       String // YYYY-MM
+  type        LedgerType
+  description String
+  amount      Int // Positive = charge, Negative = credit/rebate
+  createdAt   DateTime   @default(now())
+
+  student User @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, month])
+}
+
+model FeedbackEntry {
+  id           String       @id @default(cuid())
+  studentId    String
+  menuSlotId   String
+  rating       Int
+  comment      String
+  wastageLevel WastageLevel @default(LOW)
+  createdAt    DateTime     @default(now())
+
+  student  User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  menuSlot MenuSlot @relation(fields: [menuSlotId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, menuSlotId])
+}
+
+model KitchenPrepLog {
+  id         String   @id @default(cuid())
+  menuSlotId String   @unique
+  prepared   Int
+  wastageKg  Float    @default(0)
+  notes      String?
+  loggedById String?
+  updatedAt  DateTime @updatedAt
+
+  menuSlot MenuSlot @relation(fields: [menuSlotId], references: [id], onDelete: Cascade)
+  loggedBy User?    @relation(fields: [loggedById], references: [id])
+}
