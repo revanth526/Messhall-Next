@@ -3,7 +3,7 @@ import { z } from "zod";
 import { LedgerType, ParticipationStatus } from "@prisma/client";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { toDateKey } from "@/lib/dates";
+import { buildMealPassCode, toDateKey } from "@/lib/dates";
 
 import { safeReadRequestJson } from "@/lib/http";
 
@@ -67,10 +67,12 @@ export async function POST(request: Request) {
       : ParticipationStatus.OPTED_IN;
 
   const month = slot.serviceDate.slice(0, 7);
-  const dateCompact = slot.serviceDate.replace(/-/g, "").slice(4);
-  const mealCode = slot.mealType.slice(0, 1);
-  const suffix = user.rollNumber?.slice(-3) ?? user.id.slice(-4).toUpperCase();
-  const generatedPassCode = `MH-${dateCompact}-${mealCode}-${suffix}`;
+  const generatedPassCode = buildMealPassCode(
+    slot.serviceDate,
+    slot.mealType,
+    user.rollNumber,
+    user.id
+  );
   const rebateDescription = `Meal rebate: ${slot.mealType} (${slot.serviceDate})`;
 
   const updated = await prisma.$transaction(async (tx) => {

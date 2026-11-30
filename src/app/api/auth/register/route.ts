@@ -4,7 +4,7 @@ import { z } from "zod";
 import { LedgerType, ParticipationStatus, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { safeReadRequestJson } from "@/lib/http";
-import { toDateKey, toMonthKey } from "@/lib/dates";
+import { buildMealPassCode, toDateKey, toMonthKey } from "@/lib/dates";
 
 const registerSchema = z
   .object({
@@ -127,11 +127,13 @@ export async function POST(request: Request) {
         select: { id: true, serviceDate: true, mealType: true },
       });
 
-      const suffix = rollNumber.slice(-3);
       for (const slot of upcomingSlots) {
-        const dateCompact = slot.serviceDate.replace(/-/g, "").slice(4);
-        const mealCode = slot.mealType.slice(0, 1);
-        const passCode = `MH-${dateCompact}-${mealCode}-${suffix}`;
+        const passCode = buildMealPassCode(
+          slot.serviceDate,
+          slot.mealType,
+          rollNumber,
+          user.id
+        );
 
         await tx.mealParticipation.create({
           data: {

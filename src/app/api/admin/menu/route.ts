@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { MealType, ParticipationStatus, Role } from "@prisma/client";
 import { getSessionUser } from "@/lib/auth";
+import { buildMealPassCode } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 
 const menuSchema = z.object({
@@ -61,13 +62,14 @@ export async function POST(request: Request) {
       select: { id: true, rollNumber: true },
     });
 
-    const dateCompact = serviceDate.replace(/-/g, "").slice(4);
-    const mealCode = mealType.slice(0, 1);
-
     for (let i = 0; i < students.length; i++) {
       const s = students[i];
-      const suffix = s.rollNumber?.slice(-3) ?? s.id.slice(-4).toUpperCase();
-      const passCode = `MH-${dateCompact}-${mealCode}-${suffix}`;
+      const passCode = buildMealPassCode(
+        serviceDate,
+        mealType,
+        s.rollNumber,
+        s.id
+      );
 
       await tx.mealParticipation.upsert({
         where: {

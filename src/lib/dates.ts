@@ -51,3 +51,21 @@ export function formatCurrencyINR(amount: number): string {
   }).format(abs);
   return amount < 0 ? `-₹${formatted}` : `₹${formatted}`;
 }
+
+/**
+ * Build a unique, human-readable meal pass code per student and meal slot.
+ */
+export function buildMealPassCode(
+  serviceDate: string,
+  mealType: MealType,
+  rollNumber: string | null | undefined,
+  userId: string
+): string {
+  const dateCompact = serviceDate.replace(/-/g, "").slice(2);
+  const mealCode = mealType.slice(0, 1);
+  const cleanRoll = rollNumber
+    ? rollNumber.replace(/[^A-Za-z0-9]/g, "").toUpperCase()
+    : "";
+  const identifier = cleanRoll || userId.slice(-6).toUpperCase();
+  return `MH-${dateCompact}-${mealCode}-${identifier}`;
+}
