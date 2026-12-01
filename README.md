@@ -1,465 +1,420 @@
-# Messhall | Campus Dining & Mess Management Platform
+<div align="center">
 
-<p align="center">
-  <strong>A smarter way to manage campus dining operations.</strong>
-</p>
+# Messhall
 
-<p align="center">
-  <a href="https://messhall-next.vercel.app/"><strong>Live Application</strong></a>
-  &nbsp; • &nbsp;
-  <a href="https://github.com/revanth526/Messhall-Next"><strong>GitHub Repository</strong></a>
-</p>
+### Campus Dining & Mess Management System
 
----
+A centralized platform that connects students, mess staff, and administrators to run campus dining digitally.
 
-## 1. Project Overview
+[![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?logo=postgresql&logoColor=white)](https://neon.tech/)
+[![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?logo=vercel&logoColor=white)](https://messhall-next.vercel.app/)
+[![pnpm](https://img.shields.io/badge/pnpm-package_manager-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
 
-**Messhall** is a full-stack campus dining and hostel mess management platform designed to digitize and streamline everyday dining operations.
+[**Live Application**](https://messhall-next.vercel.app/) &nbsp;•&nbsp; [**GitHub Repository**](https://github.com/revanth526/Messhall-Next)
 
-The platform connects students, mess staff, and administrators through a unified system for meal participation, attendance verification, menu publishing, billing, feedback, and kitchen operations.
-
-It replaces fragmented manual processes with a centralized digital workflow, helping institutions improve operational efficiency, maintain accurate meal records, reduce food wastage, and provide greater transparency in dining services.
-
-The application follows a role-based architecture with dedicated portals for students, staff, and administrators.
-
-**Live Application:** https://messhall-next.vercel.app/
+</div>
 
 ---
 
-## 2. Key Features
+## Table of Contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Technology Stack](#technology-stack)
+- [System Architecture](#system-architecture)
+- [Authentication and Security](#authentication-and-security)
+- [Database Design](#database-design)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Available Commands](#available-commands)
+- [Production Deployment](#production-deployment)
+- [Future Enhancements](#future-enhancements)
+
+---
+
+## Overview
+
+**Messhall** is a full-stack campus dining and hostel mess management platform. It replaces fragmented manual processes with one digital workflow shared by three roles:
+
+| Role | Purpose |
+| --- | --- |
+| **Students** | Opt in to or skip meals, present a meal pass, view bills and rebates, submit feedback |
+| **Mess Staff** | Verify meals at the counter, track attendance, log kitchen preparation and food wastage |
+| **Administrators** | Publish menus, manage approved students, review attendance, billing, and wastage analytics |
+
+The platform digitizes menu management, meal participation, attendance verification, billing, feedback, and kitchen operations, with the aim of improving record accuracy, billing transparency, and food-waste reduction.
+
+---
+
+## Features
 
 ### Student Portal
 
-Designed to give students control and visibility over their dining activities.
-
-- Secure student authentication using roll number and password.
-- QR/pass-code-based meal passes.
-- Daily meal opt-in and skip functionality.
-- Meal rebate tracking for skipped meals.
-- Monthly billing and transaction ledger.
-- Meal participation history.
-- Feedback submission for individual meals.
-- Access to published dining menus and serving schedules.
+- Authentication with roll number and password
+- QR / pass-code based meal pass
+- Daily meal opt-in and skip
+- Meal rebate tracking for skipped meals
+- Monthly billing and transaction ledger
+- Meal participation history
+- Feedback submission for individual meals
+- Published menus and meal schedules
 
 ### Staff Portal
 
-Provides mess staff with tools for daily meal verification and kitchen operations.
+- Staff authentication
+- Meal verification by pass code or student roll number
+- Duplicate check-in prevention
+- Student meal attendance tracking
+- Kitchen preparation logging
+- Food wastage recording
 
-- Secure staff authentication.
-- Meal verification using pass codes or student roll numbers.
-- Duplicate meal check-in prevention.
-- Student meal attendance tracking.
-- Kitchen preparation logging.
-- Food wastage recording.
-- Daily meal operation management.
+### Admin Portal
 
-### Administration Portal
-
-Provides administrators with centralized control over campus dining operations.
-
-- Create, edit, and publish meal menus.
-- Manage approved student registrations.
-- Maintain the student eligibility whitelist.
-- Monitor meal attendance and participation.
-- View food wastage analytics.
-- Access student billing and ledger records.
-- Monitor dining operations through centralized dashboards.
+- Menu creation, editing, and publishing
+- Approved student management (registration whitelist)
+- Meal attendance and participation monitoring
+- Student billing and ledger records
+- Kitchen and food wastage analytics
+- Dining operations dashboard
 
 ### Public Dining Board
 
-Provides a public-facing view of dining information.
+Available without authentication:
 
-- Published breakfast, lunch, and dinner menus.
-- Meal serving windows.
-- Calorie information.
-- Meal rebate information.
-- Accessible without authentication.
-
-### Authentication & Access Control
-
-- Role-based access for Admin, Staff, and Students.
-- Secure password hashing using bcryptjs.
-- JWT-based authentication using jose.
-- HTTP-only session cookies.
-- Protected application routes.
-- Input validation using Zod.
-- Student registration restricted to approved student records.
+- Published breakfast, lunch, and dinner menus
+- Meal serving windows
+- Calorie information
+- Meal rebate information
 
 ---
 
-## 3. System Architecture
+## Technology Stack
 
-Messhall follows a full-stack application architecture using Next.js App Router.
-
-The frontend, backend API routes, authentication logic, and database access are integrated into a single Next.js application.
-
-```text
-                 MESSHALL PLATFORM
-                         |
-              Next.js 15 Application
-                         |
-          +--------------+--------------+
-          |              |              |
-      Student         Staff          Admin
-       Portal         Portal         Portal
-          |              |              |
-          +--------------+--------------+
-                         |
-                  API Routes
-                         |
-          +--------------+--------------+
-          |              |              |
-       Authentication  Validation    Business Logic
-          |              |              |
-          +--------------+--------------+
-                         |
-                    Prisma ORM
-                         |
-                 PostgreSQL Database
-                         |
-                   Neon Hosting
-```
-
-### Deployment Architecture
-
-```text
-       Developer
-           |
-       GitHub Repo
-           |
-        Main Branch
-           |
-       Vercel Build
-           |
-     Next.js Application
-           |
-       Neon Database
-       PostgreSQL
-```
-
----
-
-## 4. Technology Stack
+Messhall is a **single full-stack Next.js application** built on React. There is no separate React frontend and Express backend: the user interface and the API both live in one Next.js project and deploy together.
 
 | Layer | Technology | Purpose |
-|---|---|---|
-| Framework | Next.js 15 | Full-stack application framework |
-| Frontend | React 19 | Component-based user interface |
-| Language | TypeScript | Type safety and maintainability |
-| Styling | Tailwind CSS v4 | Responsive interface styling |
-| Backend | Next.js API Routes | Application APIs and business logic |
+| --- | --- | --- |
+| Framework | Next.js 15 (App Router) | Full-stack React framework: pages, routing, and API routes |
+| UI | React 19 | Component-based user interface |
+| Language | TypeScript | Type safety across frontend and backend |
+| Styling | Tailwind CSS v4 | Utility-first, responsive styling |
+| Backend | Next.js API Routes | Server-side endpoints and business logic |
 | Database | PostgreSQL | Relational data storage |
-| ORM | Prisma | Database access and schema management |
-| Database Hosting | Neon | Managed PostgreSQL hosting |
-| Authentication | jose | JWT generation and verification |
-| Password Security | bcryptjs | Password hashing and comparison |
-| Validation | Zod | Request validation |
+| ORM | Prisma | Typed database access, schema, and migrations |
+| Database Hosting | Neon | Managed cloud PostgreSQL |
+| Hosting | Vercel | Application hosting and deployment |
+| Authentication | jose | JWT signing and verification |
+| Password Hashing | bcryptjs | Secure password hashing |
+| Validation | Zod | Request input validation |
+| UI Utilities | lucide-react, qrcode.react | Icons and QR code rendering |
 | Package Manager | pnpm | Dependency management |
-| Version Control | Git and GitHub | Source code management |
-| Deployment | Vercel | Application hosting |
+| Version Control | Git and GitHub | Source control |
 
 ---
 
-## 5. Project Structure
+## System Architecture
+
+### Application Architecture
+
+```mermaid
+flowchart TD
+    U["Users: Students, Staff, Administrators"] --> N["Next.js 15 Application"]
+    N --> R["React Frontend"]
+    R --> A["Next.js API Routes"]
+    A --> L["Authentication, Validation and Business Logic"]
+    L --> P["Prisma ORM"]
+    P --> D[("PostgreSQL Database")]
+    D --- H["Neon Cloud Hosting"]
+```
+
+### Deployment Flow
+
+```mermaid
+flowchart LR
+    Dev["Developer"] --> GH["GitHub Repository"]
+    GH --> V["Vercel Build and Deployment"]
+    V --> App["Live Application"]
+    App --> DB[("Neon PostgreSQL")]
+```
+
+### Platform Responsibilities
+
+| Component | Responsibility |
+| --- | --- |
+| **Vercel** | Builds and hosts the full Next.js application (frontend and API routes) |
+| **Neon** | Hosts the managed PostgreSQL database |
+| **PostgreSQL** | Stores users, menus, participation, billing, feedback, and kitchen records |
+| **Prisma** | Connects the backend to PostgreSQL, defines the schema, and manages migrations |
+| **GitHub** | Stores the source code and triggers deployments through the Vercel integration |
+
+---
+
+## Authentication and Security
+
+- **Student login** uses roll number and password.
+- **Admin and Staff login** use email and password.
+- **Password hashing** is performed with `bcryptjs`; plain-text passwords are never stored.
+- **Sessions** are JWTs signed and verified with `jose`, delivered in **HTTP-only cookies**.
+- **Role-based access control** separates Student, Staff, and Admin functionality, and protected routes enforce it.
+- **Approved student registration**: a student can register only if they exist in the approved student list maintained by administrators.
+- **Input validation** is handled with Zod.
+- **Duplicate check-ins** are prevented during meal verification.
+- **Secrets** such as `JWT_SECRET` and database URLs are supplied through environment variables and are never committed.
+
+---
+
+## Database Design
+
+The schema is defined in `prisma/schema.prisma` and evolved through Prisma migrations.
+
+| Model | Responsibility |
+| --- | --- |
+| `User` | Student, Staff, and Admin accounts |
+| `MenuSlot` | Scheduled and published meal menus |
+| `MealParticipation` | Student meal opt-in, skip, and attendance |
+| `LedgerEntry` | Billing charges and rebate transactions |
+| `FeedbackEntry` | Student feedback on meals |
+| `KitchenPrepLog` | Kitchen preparation and food wastage records |
+| `ApprovedStudent` | Registration eligibility list |
+
+---
+
+## Project Structure
 
 ```text
 Messhall-Next/
-│
 ├── prisma/
-│   ├── migrations/
-│   ├── schema.prisma
-│   ├── seed.ts
-│   ├── provision-accounts.ts
-│   └── provision-students.ts
-│
-├── public/
-│   └── Static assets
-│
+│   ├── migrations/            # Prisma migration history
+│   ├── schema.prisma          # Database schema
+│   ├── seed.ts                # Local development seed data
+│   ├── provision-accounts.ts  # Admin and Staff account provisioning
+│   └── provision-students.ts  # Approved student provisioning
 ├── src/
-│   │
 │   ├── app/
-│   │   ├── api/
+│   │   ├── api/               # Backend route handlers
 │   │   │   ├── admin/
 │   │   │   ├── auth/
 │   │   │   ├── staff/
 │   │   │   └── student/
-│   │   │
-│   │   ├── admin/
-│   │   ├── staff/
-│   │   ├── student/
+│   │   ├── admin/             # Admin portal pages
+│   │   ├── staff/             # Staff portal pages
+│   │   ├── student/           # Student portal pages
 │   │   ├── login/
 │   │   ├── register/
 │   │   ├── globals.css
 │   │   ├── layout.tsx
-│   │   └── page.tsx
-│   │
-│   ├── components/
-│   │
-│   ├── lib/
-│   │
-│   └── middleware.ts
-│
+│   │   └── page.tsx           # Public landing / dining board
+│   ├── components/            # Reusable React components
+│   ├── lib/                   # Shared utilities (auth, database client, helpers)
+│   └── middleware.ts          # Route protection
 ├── .env.example
 ├── .gitignore
+├── next.config.ts
 ├── package.json
 ├── pnpm-lock.yaml
-├── tsconfig.json
-└── README.md
+├── pnpm-workspace.yaml
+├── postcss.config.mjs
+└── tsconfig.json
 ```
 
----
-
-## 6. Database Design
-
-The application uses PostgreSQL with Prisma ORM to manage structured relational data.
-
-Core database models include:
-
-| Model | Responsibility |
-|---|---|
-| `User` | Student, Staff, and Admin accounts |
-| `MenuSlot` | Scheduled meal menus |
-| `MealParticipation` | Student meal participation and attendance |
-| `LedgerEntry` | Billing and rebate transactions |
-| `FeedbackEntry` | Student meal feedback |
-| `KitchenPrepLog` | Kitchen preparation records |
-| `ApprovedStudent` | Student registration eligibility |
-
-The database schema is maintained through Prisma migrations.
+| Path | Responsibility |
+| --- | --- |
+| `prisma/` | Schema, migrations, and database provisioning scripts |
+| `src/app/` | App Router pages and layouts for each role |
+| `src/app/api/` | API routes grouped by role: `admin`, `auth`, `staff`, `student` |
+| `src/components/` | Shared UI components |
+| `src/lib/` | Shared server and client utilities |
+| `src/middleware.ts` | Request-level route protection |
+| `next.config.ts`, `postcss.config.mjs`, `tsconfig.json` | Framework, Tailwind/PostCSS, and TypeScript configuration |
 
 ---
 
-## 7. Getting Started
-
-Follow these instructions to run Messhall locally.
+## Getting Started
 
 ### Prerequisites
 
-Install the following:
+- [Node.js](https://nodejs.org/) (LTS recommended)
+- [pnpm](https://pnpm.io/installation)
+- [PostgreSQL](https://www.postgresql.org/download/) (local instance, or a Neon development database)
+- [Git](https://git-scm.com/)
 
-- Node.js (LTS recommended)
-- pnpm
-- PostgreSQL
-- Git
-
-### Step 1: Clone the repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/revanth526/Messhall-Next.git
-
 cd Messhall-Next
 ```
 
-### Step 2: Install dependencies
+### 2. Install dependencies
 
 ```bash
 pnpm install
 ```
 
-### Step 3: Configure environment variables
+### 3. Configure environment variables
 
-Create a `.env` file using `.env.example` as a reference.
+Copy the example file and edit it.
+
+**PowerShell**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**macOS / Linux**
+
+```bash
+cp .env.example .env
+```
+
+Example `.env` (placeholders only):
 
 ```env
-DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/messhall?schema=public"
-
-JWT_SECRET="your-secure-random-secret-of-at-least-32-characters"
-
+DATABASE_URL="your_database_connection_string"
+JWT_SECRET="your_secure_random_secret"
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 ```
 
-Use your own PostgreSQL credentials and a strong random JWT secret.
+For a local PostgreSQL instance the connection string takes the form `postgresql://USER:PASSWORD@localhost:5432/messhall?schema=public`.
 
-Never commit `.env` files or expose production credentials.
+> **Warning:** Never commit `.env` files or share real credentials, secrets, or connection strings.
 
-### Step 4: Initialize the local database
+### 4. Prepare the database
 
-Generate Prisma Client and synchronize your local development database:
+Create an empty PostgreSQL database named `messhall`, then generate the Prisma Client and apply the schema:
 
 ```bash
-pnpm exec prisma db push
-
 pnpm exec prisma generate
+pnpm run db:push
 ```
 
-### Step 5: Seed development data (optional)
+`db:push` is intended for local development. To apply the committed migration history instead, use `pnpm run db:migrate`.
+
+### 5. Seed development data (optional)
 
 ```bash
 pnpm run db:seed
 ```
 
-This is intended for local development only. Never run the seed command against production.
+> **Warning:** The seed script is for local development only. Never run it against production.
 
-### Step 6: Start the application
+### 6. Start the development server
 
 ```bash
 pnpm dev
 ```
 
-Visit:
-
-http://localhost:3000
+Open [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## 8. Available Commands
+## Available Commands
+
+Scripts defined in `package.json`:
 
 | Command | Description |
-|---|---|
-| `pnpm dev` | Start the local development server |
-| `pnpm build` | Generate Prisma Client and build for production |
-| `pnpm start` | Start the production server |
-| `pnpm lint` | Run ESLint |
-| `pnpm run db:push` | Synchronize the Prisma schema with the database |
-| `pnpm run db:migrate` | Apply pending Prisma migrations |
-| `pnpm run db:seed` | Insert local development sample data |
-| `pnpm run db:provision` | Provision Admin and Staff accounts |
-| `pnpm run db:provision-students` | Provision approved student records |
+| --- | --- |
+| `pnpm dev` | Start the development server (`next dev`) |
+| `pnpm build` | Generate Prisma Client, then build for production (`prisma generate && next build`) |
+| `pnpm start` | Start the production server (`next start`) |
+| `pnpm lint` | Run Next.js linting (`next lint`) |
+| `pnpm run db:push` | Push the Prisma schema to the database (`prisma db push`) |
+| `pnpm run db:migrate` | Apply pending migrations (`prisma migrate deploy`) |
+| `pnpm run db:seed` | Seed local development data (`tsx prisma/seed.ts`) |
+| `pnpm run db:provision` | Provision Admin and Staff accounts (`tsx prisma/provision-accounts.ts`) |
+| `pnpm run db:provision-students` | Provision approved student records (`tsx prisma/provision-students.ts`) |
 | `pnpm run db:studio` | Open Prisma Studio |
 
 ---
 
-## 9. Production Deployment
+## Production Deployment
 
-Messhall is deployed using Vercel and Neon PostgreSQL.
+Messhall runs on **Vercel** (application) and **Neon** (PostgreSQL), with **GitHub** as the source of truth.
 
-### Live Deployment
+### 1. Connect GitHub to Vercel
 
-**Production URL:** https://messhall-next.vercel.app/
+Import the GitHub repository as a new Vercel project. Vercel detects Next.js automatically and runs `pnpm build`, which generates the Prisma Client before building.
 
-### Hosting Configuration
+### 2. Configure production environment variables
 
-| Service | Platform |
-|---|---|
-| Application Hosting | Vercel |
-| Database Hosting | Neon PostgreSQL |
-| Source Code | GitHub |
-| Framework | Next.js |
-
-### Environment Variables
-
-Configure the following variables in the Vercel project settings.
+Set these in the Vercel project settings:
 
 | Variable | Description |
-|---|---|
-| `DATABASE_URL` | Neon pooled PostgreSQL connection string |
-| `JWT_SECRET` | Secure JWT signing secret |
-| `ADMIN_EMAIL` | Production administrator email |
-| `STAFF_EMAIL` | Production staff email |
-| `NEXT_PUBLIC_APP_URL` | Public application URL |
+| --- | --- |
+| `DATABASE_URL` | Neon **pooled** connection string (application runtime) |
+| `JWT_SECRET` | Strong random secret used to sign session tokens |
+| `NEXT_PUBLIC_APP_URL` | Public URL of the deployed application |
 
-Use the Neon direct connection string for Prisma migration and provisioning commands, and the pooled connection string for the Vercel application runtime.
+### 3. Apply migrations
 
-### Database Migrations
+Use the Neon **direct** (non-pooled) connection string for migrations and provisioning.
 
-Apply database migrations using the direct Neon connection string:
+**PowerShell**
 
 ```powershell
-$env:DATABASE_URL="YOUR_NEON_DIRECT_CONNECTION_STRING"
-
+$env:DATABASE_URL="your_neon_direct_connection_string"
 pnpm run db:migrate
 ```
 
-### Production Account Provisioning
+**macOS / Linux**
 
-The application includes an account provisioning script for Admin and Staff accounts.
+```bash
+DATABASE_URL="your_neon_direct_connection_string" pnpm run db:migrate
+```
+
+### 4. Provision production accounts
+
+The provisioning script creates the Admin and Staff accounts and is designed to preserve passwords of accounts that already exist.
 
 ```powershell
-$env:DATABASE_URL="YOUR_NEON_DIRECT_CONNECTION_STRING"
-
-$env:ADMIN_EMAIL="admin@messhall.edu"
-$env:STAFF_EMAIL="staff@messhall.edu"
-
-$env:ADMIN_INITIAL_PASSWORD="YOUR_ADMIN_PASSWORD"
-$env:STAFF_INITIAL_PASSWORD="YOUR_STAFF_PASSWORD"
-
+$env:DATABASE_URL="your_neon_direct_connection_string"
+$env:ADMIN_EMAIL="your_admin_email"
+$env:STAFF_EMAIL="your_staff_email"
+$env:ADMIN_INITIAL_PASSWORD="your_admin_password"
+$env:STAFF_INITIAL_PASSWORD="your_staff_password"
 pnpm run db:provision
 ```
 
-The provisioning script is designed to preserve existing passwords when the target accounts already exist.
+> **Warning:** Do not run `db:seed` against production, and never publish passwords or connection strings.
 
-Never publish passwords, database URLs, or authentication secrets.
+### 5. Continuous deployment
 
-### Continuous Deployment
-
-The GitHub repository is connected to Vercel.
-
-When changes are pushed to the configured production branch, Vercel automatically builds and deploys the updated application.
+Pushing to the production branch (`main`) triggers an automatic Vercel build and deployment.
 
 ```bash
 git add .
-
-git commit -m "Update Messhall application"
-
+git commit -m "Describe your change"
 git push origin main
 ```
 
-The production deployment URL remains the same across subsequent deployments.
+---
+
+## Future Enhancements
+
+The following are **planned ideas, not existing functionality**:
+
+- Real-time attendance monitoring
+- Meal demand forecasting
+- Automated food wastage analysis
+- Advanced billing reports
+- Bulk student roster import
+- Automated meal and menu notifications
+- Enhanced QR verification
+- Interactive analytics dashboards
+- Mobile application support
+- Multi-hostel and multi-campus management
 
 ---
 
-## 10. Security & Reliability
+<div align="center">
 
-Security and data integrity are important parts of the platform.
+**Messhall** — Campus Dining & Mess Management System
 
-- Passwords are stored as bcrypt hashes.
-- JWT sessions use HTTP-only cookies.
-- Authentication requires a configured JWT secret.
-- Protected routes enforce role-based access.
-- Student registration checks approved eligibility.
-- Duplicate meal check-ins are prevented.
-- Prisma provides structured database access.
-- Production database credentials are stored in environment variables.
-- Production schema changes use migrations.
-- Local development and production databases are kept separate.
+[Live Application](https://messhall-next.vercel.app/) &nbsp;•&nbsp; [Source Code](https://github.com/revanth526/Messhall-Next)
 
----
-
-## 11. Future Enhancements
-
-Potential improvements to expand the platform include:
-
-- Real-time meal attendance monitoring.
-- Predictive meal demand forecasting.
-- Automated food wastage analysis.
-- Advanced student billing reports.
-- Bulk student roster imports.
-- Automated notifications for meal schedules.
-- Enhanced QR-based verification.
-- Interactive analytics dashboards.
-- Mobile application support.
-- Multi-hostel and multi-campus management.
-
----
-
-## 12. Project Goals
-
-Messhall aims to provide a centralized digital solution for campus dining management.
-
-Its primary goals are to:
-
-1. Reduce manual administrative work.
-2. Improve meal attendance accuracy.
-3. Provide transparent student billing.
-4. Encourage responsible meal participation.
-5. Improve kitchen preparation planning.
-6. Reduce unnecessary food wastage.
-7. Simplify communication between students, staff, and administrators.
-
----
-
-## 13. Author & Repository
-
-**Project:** Messhall – Campus Dining & Mess Management System
-
-**Repository:** https://github.com/revanth526/Messhall-Next
-
-**Live Application:** https://messhall-next.vercel.app/
-
-**Built With:** Next.js, TypeScript, Tailwind CSS, PostgreSQL, Prisma, Neon, and Vercel.
-
----
-
-<p align="center">
-  <strong>Messhall — Making Campus Dining Smarter, Simpler, and More Efficient.</strong>
-</p>
+</div>
