@@ -122,35 +122,35 @@ Messhall is a **single full-stack Next.js application** built on React. There is
 ### Application Architecture
 
 ```mermaid
-flowchart TD
-    U["Users: Students, Staff, Administrators"] --> N["Next.js 15 Application"]
+graph TD
+    U["Users: Students, Staff, Administrators"] --> N["Next.js 15 Application hosted on Vercel"]
     N --> R["React Frontend"]
     R --> A["Next.js API Routes"]
     A --> L["Authentication, Validation and Business Logic"]
     L --> P["Prisma ORM"]
-    P --> D[("PostgreSQL Database")]
-    D --- H["Neon Cloud Hosting"]
+    P --> D["PostgreSQL Database"]
+    D --> H["Neon Cloud Hosting"]
 ```
 
 ### Deployment Flow
 
 ```mermaid
-flowchart LR
+graph LR
     Dev["Developer"] --> GH["GitHub Repository"]
     GH --> V["Vercel Build and Deployment"]
     V --> App["Live Application"]
-    App --> DB[("Neon PostgreSQL")]
+    App --> DB["Neon PostgreSQL"]
 ```
 
 ### Platform Responsibilities
 
 | Component | Responsibility |
 | --- | --- |
-| **Vercel** | Builds and hosts the full Next.js application (frontend and API routes) |
-| **Neon** | Hosts the managed PostgreSQL database |
+| **Vercel** | Builds and hosts the full Next.js application, including the React frontend and API routes |
+| **Neon** | Hosts the managed PostgreSQL database; provides pooled (runtime) and direct (migration) connection strings |
 | **PostgreSQL** | Stores users, menus, participation, billing, feedback, and kitchen records |
 | **Prisma** | Connects the backend to PostgreSQL, defines the schema, and manages migrations |
-| **GitHub** | Stores the source code and triggers deployments through the Vercel integration |
+| **GitHub** | Stores the source code and triggers Vercel deployments through the configured integration |
 
 ---
 
